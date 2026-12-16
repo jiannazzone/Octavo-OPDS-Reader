@@ -28,6 +28,11 @@ final class ExpiringActivity: Sendable {
                 // Time's up. iOS wants the task ended before this returns.
                 MainActor.assumeIsolated { finish() }
             }
+            // No time to be had: nothing to hold on to or end.
+            guard id != .invalid else {
+                state.withLock { $0 = .ended }
+                return
+            }
             let endedMeanwhile = state.withLock { state in
                 if case .ended = state { return true }
                 state = .running(id)
