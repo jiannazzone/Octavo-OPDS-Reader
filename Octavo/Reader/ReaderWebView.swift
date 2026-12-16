@@ -71,14 +71,15 @@ struct ReaderWebView: View {
                 }
             }
             .overlay(alignment: .topLeading) {
-                // A curl's pages carry it, so it turns with them.
-                if showsSpineShadow, !model.isCurling {
-                    ReaderSpineShadow(model: model, theme: theme)
+                if let turn = model.turn {
+                    ReaderTurnLeaf(turn: turn, progress: turn.progress)
                 }
             }
             .overlay(alignment: .topLeading) {
-                if let turn = model.turn {
-                    ReaderTurnLeaf(turn: turn, progress: turn.progress)
+                // Over a turn's moving page, so it stays at the fold (#151). A curl's
+                // pages carry it, so it turns with them.
+                if showsSpineShadow, !model.isCurling {
+                    ReaderSpineShadow(model: model, theme: theme)
                 }
             }
             .overlay(alignment: .topLeading) {

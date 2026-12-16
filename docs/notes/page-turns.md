@@ -68,7 +68,7 @@ When the new page first showed in a snapshot, in ms after the turn was asked for
 1. A turn snapshots the page (the pictures each motion needs: the whole page for a slide or fade, each half for a flip) and lays them over the web view as `ReaderTurn`, with each page's footer drawn from its place (the live footer hides meanwhile).
 2. It asks the bridge to turn at once (`window.octavo.turn(side, hold)`), which resolves once the new page is drawn: whether it moved (not at the book's start or end) and its relocation, for the new page's footer. Across a chapter that's the new section's relocation, not the blank page's.
 3. Swift snapshots the new page (only what's needed: under a flip, just the page on the back of the turning page; the web view shows the rest) and fades it in if the turn is already moving. A second look 100 ms later replaces a snapshot taken a frame too early.
-4. The motion plays: `ReaderTurnLeaf` (what moves) over `ReaderTurnBase` (what lies still), the book-mode spine shadow between them. Once it's over and the page is drawn, the pictures go.
+4. The motion plays: `ReaderTurnLeaf` (what moves) over `ReaderTurnBase` (what lies still), and the book-mode spine shadow over both, so it stays at the fold through the turn (#151; between them, the turning page hid it). Once it's over and the page is drawn, the pictures go.
 
 - **Sides are physical**: `.right` is the right-hand page going (foliate's `goRight`), forward in a left-to-right book. A tap, ←/→, the trackpad sideways go by side; ↑/↓, Page Up/Down and Space by direction (`forwardSide()` in the bridge).
 - **The flip**: the turning half rotates about the spine with `rotation3DEffect` (perspective 0.35), darkening as it stands up; past 90° its back shows, the new page mirrored so the swing shows it the right way round. On one page (Flip picked folded) it turns about the left edge.
@@ -128,7 +128,7 @@ The bridge first tracked swipes with touch events and posted their progress. It 
   - **The clock** runs on a `UIUpdateLink` asking for 120 Hz, as a page turn's does (`ReaderCoverMotion.advance`). A frame counts for at most 50 ms, so a stalled main thread makes a leaf late rather than jumpy. The opening without leaves and the closing keep their SwiftUI animations.
   - **None** on page 1, when the reader fades in with no cover on screen, with Reduce Motion, with Page Turn on Fade or None, on closing, or when Close book when folded is off and the book never closed.
   - **The tour** plays them too: Chapter I is past page 1, so unfolding on its cover plays 2.
-- **Half open** looks the same as flat. The leaves run across the hinge's place, and the book-mode spine shadow comes up as they end, as it does after the cover.
+- **Half open** looks the same as flat. The leaves run across the hinge's place, under the book-mode spine shadow, which stays at the fold (#151).
 - Bugs found on the way: the reader said it had opened only from relocations, which all came while it was still loading (it now also checks when it opens); the move to the right page started in the same frame as the web view was made and was swallowed (it starts 50 ms after the overlay appears); folded, half the swing was off the screen and the page sat still for 0.3 s; with Reduce Motion, unfolded, the cover's place stayed blank until the book had opened, and the cover now stays there and fades.
 
 ## 6. Checks
